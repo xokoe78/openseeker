@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic tokens. Light first, dark overrides below. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f1f3f6;
+  --border: #e3e6eb;
+  --text: #0f172a;
+  --muted: #5b6474;
+  --faint: #8a93a3;
+  --accent: #4f46e5;
+  --accent-soft: #eef0ff;
+  --accent-text: #ffffff;
+  --ring: #6366f1;
+  /* Categorical order validated with dataviz/validate_palette.js (light, #fff) */
+  --chart-1: #4f46e5;
+  --chart-2: #f59e0b;
+  --chart-3: #0ea5e9;
+  --chart-4: #10b981;
+  --chart-grid: #eef0f3;
+}
+.dark {
+  --bg: #0b0d12;
+  --surface: #12151c;
+  --surface-2: #181c25;
+  --border: #252a36;
+  --text: #e7e9ee;
+  --muted: #9aa3b2;
+  --faint: #6b7385;
+  --accent: #818cf8;
+  --accent-soft: #1d2040;
+  --accent-text: #0b0d12;
+  --ring: #818cf8;
+  /* validated (dark, #12151c) */
+  --chart-1: #818cf8;
+  --chart-2: #d18b0c;
+  --chart-3: #0ea5e9;
+  --chart-4: #10b981;
+  --chart-grid: #1f2430;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--accent-text);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+::selection { background: var(--accent-soft); }
+* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Component classes live in the components layer so utilities (pl-8, w-44...) can override them. */
+@layer components {
+  /* Form controls */
+  .input {
+    @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-faint outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20;
+  }
+  textarea.input { @apply min-h-24 leading-relaxed; }
+  .label { @apply mb-1 block text-xs font-medium text-muted; }
+  .btn { @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply border-transparent bg-accent text-on-accent hover:bg-accent hover:opacity-90; }
+  .btn-ghost { @apply border-transparent bg-transparent hover:bg-surface-2; }
+  .btn-danger { @apply border-transparent bg-red-600 text-white hover:bg-red-700 hover:text-white; }
+  .btn-sm { @apply px-2 py-1 text-xs; }
+  .card { @apply rounded-xl border border-line bg-surface; }
+  .th { @apply px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-faint; }
+  .td { @apply px-3 py-2.5 align-middle; }
+  .row { @apply border-t border-line transition hover:bg-surface-2; }
+}
+
+/* Phones: a grid column never grows to fit its widest line (truncate, long URLs); content wraps or truncates instead. */
+.grid > * { min-width: 0; }

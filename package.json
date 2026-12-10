@@ -1,0 +1,69 @@
+{
+  "name": "openseeker",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "setup": "tsx scripts/setup.ts",
+    "start": "tsx scripts/start.ts",
+    "stop": "tsx scripts/stop.ts",
+    "dev": "tsx scripts/start.ts --dev",
+    "seeker": "tsx scripts/seeker.ts",
+    "worker": "tsx scripts/worker.ts",
+    "build": "next build",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.4.0",
+    "dotenv": "^18.0.10",
+    "drizzle-kit": "^0.31.11",
+    "drizzle-orm": "^0.45.4",
+    "embedded-postgres": "18.7.0-beta.19",
+    "lucide-react": "^1.87.0",
+    "mammoth": "^1.13.0",
+    "next": "16.5.0",
+    "playwright": "^1.65.2",
+    "postgres": "^4.2.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^3.7.3",
+    "tsx": "^4.23.15",
+    "unpdf": "^2.2.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  },
+  "allowScripts": {
+    "@embedded-postgres/windows-x64@18.7.0-beta.19": true,
+    "@embedded-postgres/darwin-arm64@18.7.0-beta.19": true,
+    "@embedded-postgres/darwin-x64@18.7.0-beta.19": true,
+    "@embedded-postgres/linux-x64@18.7.0-beta.19": true,
+    "@embedded-postgres/linux-arm64@18.7.0-beta.19": true,
+    "@embedded-postgres/linux-arm@18.7.0-beta.19": true,
+    "@embedded-postgres/linux-ia32@18.7.0-beta.19": true,
+    "@embedded-postgres/linux-ppc64@18.7.0-beta.19": true,
+    "esbuild": false
+  },
+  "description": "Free, open-source job search agent: finds jobs, checks fit, tailors your CV, applies and tracks replies. Runs on your computer, driven by your own AI agent.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.0"
+    }
+  }
+}
