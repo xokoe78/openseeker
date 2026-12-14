@@ -60,7 +60,8 @@ npm run seeker -- actions     # everything the agent can do
 Your data lives in `data/db` on your computer. OpenSeeker only sends:
 - your application to the employer's own form;
 - what your agent reads to do its work;
-- your search filters (never your CV) to the Feed, if you use it.
+- your search filters (never your CV) to the Feed, if you use it;
+- one anonymous "installed" message after the first setup: the version, your system (Windows, macOS or Linux) and the link you came from. Nothing about you. `OPENSEEKER_NO_COUNT=1 npm run setup` skips it.
 
 Delete the `data` folder to erase everything. More detail: [Your data](src/app/privacy/page.tsx) (in the dashboard, under "Your data").
 

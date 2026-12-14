@@ -4,11 +4,12 @@
  *  2. Chromium for Playwright (fills forms, renders CV PDFs)
  *  3. The local database: created, schema, company boards
  *  4. Production build of the dashboard
+ *  5. First setup only: one anonymous "installed" message to openseeker.app (see countInstall below)
  * Then: `npm start` (leave it running) and open http://localhost:3210
  */
 import { execSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { ROOT, LOCAL_DB_PORT } from "./db";
 
@@ -16,9 +17,24 @@ const step = (s: string) => console.log(`\n▶ ${s}`);
 const [major, minor] = process.versions.node.split(".").map(Number);
 if (major < 20 || (major === 20 && minor < 9)) { console.error(`Node.js 20.9 or newer is needed (you have ${process.versions.node}). Install it from https://nodejs.org`); process.exit(1); }
 
+/**
+ * Tells openseeker.app that one more setup finished: the OpenSeeker version, the system (win32, darwin, linux) and
+ * the link the setup came from (--ref, if any). Nothing about you, your computer or your job search, and no ID.
+ * Switch it off with OPENSEEKER_NO_COUNT=1 or DO_NOT_TRACK=1. It never blocks or fails the setup.
+ */
+async function countInstall() {
+  if (process.env.OPENSEEKER_NO_COUNT || process.env.DO_NOT_TRACK || process.env.CI) return;
+  const ref = process.argv.find((a) => a.startsWith("--ref="))?.slice(6).replace(/[^a-z0-9_-]/gi, "").slice(0, 40);
+  const { version } = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")) as { version: string };
+  const site = (process.env.OPENSEEKER_FEED_URL ?? "https://openseeker.app/api/feed").replace(/\/feed\/?$/, "");
+  console.log("\nCounting this install (version and system only, nothing about you; OPENSEEKER_NO_COUNT=1 switches it off)");
+  try { await fetch(`${site}/installed`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ version, os: process.platform, ref }), signal: AbortSignal.timeout(5000) }); } catch { /* offline: not counted */ }
+}
+
 async function main() {
 const envFile = path.join(ROOT, ".env");
-if (!existsSync(envFile)) {
+const firstTime = !existsSync(envFile);
+if (firstTime) {
   step("Writing .env (local settings, never shared)");
   writeFileSync(envFile, [
     "# OpenSeeker local settings. This file stays on your computer (git-ignored).",
@@ -50,6 +66,7 @@ if (!process.argv.includes("--no-build")) {
   step("Building the dashboard");
   execSync("npx next build", { stdio: "inherit", cwd: ROOT });
 }
+if (firstTime) await countInstall();
 console.log("\n✔ Setup done. Start OpenSeeker with:  npm start   (leave it running), then open http://localhost:3210\n");
 }
 

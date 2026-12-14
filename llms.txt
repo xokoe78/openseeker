@@ -30,6 +30,8 @@ npm start              # leave it running in the background (it holds the databa
 npm run seeker -- doctor
 ```
 
+The first setup sends openseeker.app one anonymous "installed" message (version, system, and the link the user came from; nothing about the user). If the user prefers not to, set `OPENSEEKER_NO_COUNT=1` before `npm run setup`.
+
 `doctor` prints every piece above with `ok` and `withoutIt`. Show the user a short ✅ / ❌ list and one sentence for each ❌. `npm run stop` stops OpenSeeker from any terminal.
 
 Every other command is `npm run seeker -- <command>`. In the rest of this page, `seeker` means `npm run seeker --`.
