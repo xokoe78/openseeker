@@ -42,11 +42,12 @@ export async function saveEmail(f: FormData) {
 export async function saveFeedKey(prev: State, f: FormData): Promise<State> {
   const { uid, actor } = await me();
   try {
-    const key = str(f, "key");
+    const key = f.get("remove") ? null : str(f, "key");
+    if (!key && !f.get("remove")) return { ok: false, message: "Paste your key first." };
     const r = await setFeedKey(key);
-    await log(uid, actor, "feed.key", key ? "OpenSeeker Feed connected" : "OpenSeeker Feed disconnected");
+    await log(uid, actor, "feed.key", key ? "OpenSeeker Feed key added" : "OpenSeeker Feed disconnected");
     revalidatePath("/", "layout");
-    return { ok: true, message: key ? `Connected${"plan" in r && r.plan ? `: ${r.plan}` : ""}.` : "Disconnected: free company boards only." };
+    return { ok: true, message: key ? `Added.${"left" in r && r.left != null ? ` You have ${r.left.toLocaleString("en-US")} jobs left.` : ""}` : "Disconnected: free company boards only." };
   } catch (e) { return { ok: false, message: e instanceof Error ? e.message : String(e) }; }
 }
 

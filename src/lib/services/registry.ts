@@ -64,8 +64,9 @@ export const ACTIONS: Record<string, { args: string; run: Run; read?: boolean }>
     if ("dailyCap" in a) { const cur = await prof.getSettings(u); if (cur.dailyCap != null && (a.dailyCap == null || a.dailyCap > cur.dailyCap)) userOnly(x, "raise or remove the daily cap"); }
     return prof.updateSettings(x, u, a);
   } },
-  setFeedKey: { args: "{key}  connect the user's OpenSeeker Feed pass (key from https://openseeker.app/feed). Never print the key back", run: async (_x, _u, a) => (await import("@/lib/sources/feed")).setFeedKey(a.key ?? null) },
-  feedStatus: { args: "{}  is the Feed connected, which pass, until when, jobs used", run: async () => { const f = await import("@/lib/sources/feed"); return (await f.feedKey()) ? f.feedStatus() : { ok: false, error: "no Feed key: free company boards only" }; }, read: true },
+  setFeedKey: { args: "{key}  add a Feed key the user bought (several keys add up; null removes them all). Never print the key back", run: async (_x, _u, a) => (await import("@/lib/sources/feed")).setFeedKey(a.key ?? null) },
+  feedOffer: { args: "{answer: 'told'|'no'}  after brief.feedOffer: you told the user (quiet for a week), or they said no (never shown again)", run: async (_x, _u, a) => (await import("./offer")).answerOffer(a.answer) },
+  feedStatus: { args: "{}  is the Feed connected, which packs, until when, jobs used and left", run: async () => { const f = await import("@/lib/sources/feed"); return (await f.feedKey()) ? f.feedStatus() : { ok: false, error: "no Feed key: free company boards only" }; }, read: true },
 
   // Email + interviews
   ingestEmail: { args: "{messageId, threadId?, from, fromName?, subject?, body, receivedAt?, reading?: {kind (acknowledgement|rejection|interview|assessment|offer|info_request|recruiter|job_alert|other), summary, applicationId?, needsReply?, nextStep?, company?, role?, isJobRelated?, interview?: {startAt?, endAt?, format?, location?, joinUrl?, schedulingLink?, proposedTimes[], withWhom?}}}  a job email you read in the user's mailbox: links it, updates the status, creates tasks; returns the label/archive to apply in the mailbox", run: async (x, u, a) => (await import("./inbox")).ingestEmail(x, u, a as never) },

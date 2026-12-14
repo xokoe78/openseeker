@@ -5,7 +5,8 @@ import { db, schema } from "@/db/client";
 import { SENT } from "@/lib/constants";
 import { aiEnabled } from "@/lib/ai";
 import { localNow } from "@/lib/time";
-import { feedKey } from "@/lib/sources/feed";
+import { feedKey, feedLeft } from "@/lib/sources/feed";
+import { feedOffer } from "./offer";
 import { dailyStats } from "./pipeline";
 import { getProfile, userTz } from "./profile";
 
@@ -82,13 +83,14 @@ export async function brief(userId: string) {
   const waiting = (status: string, n: number) => db.select({ id: A.id, forced: A.forced, score: A.score, title: schema.jobs.title, company: schema.jobs.companyName, url: sql<string>`coalesce(${schema.jobs.applyUrl}, ${schema.jobs.url})` })
     .from(A).innerJoin(schema.jobs, eq(schema.jobs.id, A.jobId)).leftJoin(schema.searches, eq(schema.searches.id, A.searchId))
     .where(and(eq(A.userId, userId), eq(A.status, status))).orderBy(desc(A.forced), sql`${schema.searches.priority} asc nulls last`, sql`${A.score} desc nulls last`).limit(n);
-  const [toScore, toPrepare, toSend, profile, hasFeed] = await Promise.all([waiting("new", 15), waiting("queued", 10), waiting("ready", 10), getProfile(userId), feedKey()]);
+  const [toScore, toPrepare, toSend, profile, hasFeed, offer, left] = await Promise.all([waiting("new", 15), waiting("queued", 10), waiting("ready", 10), getProfile(userId), feedKey(), feedOffer(userId, { forAgent: true }), feedLeft()]);
   const [{ week }] = await db.select({ week: sql<number>`count(*)::int` }).from(A).where(and(eq(A.userId, userId), gte(A.appliedAt, weekAgo)));
   const byStatus = Object.fromEntries(counts.map((c) => [c.status, c.n]));
   return {
     at: new Date().toISOString(), timezone: tz, dayStart: midnight.toISOString(),
     mode: aiEnabled() ? "autopilot (the app checks fit, tailors and fills forms itself)" : "agent (you check fit, tailor and fill forms: see toScore, toPrepare, toSend)",
-    feed: hasFeed ? "connected" : "not connected: free company boards only",
+    feed: hasFeed ? (!left ? "connected" : left.left ? `connected: ${left.left} of ${left.limit} jobs left` : "connected, but every job in the pack is used: free company boards only. Tell the user once; another pack adds up (https://openseeker.app/feed?ref=app-renew)") : "not connected: free company boards only",
+    ...(offer ? { feedOffer: { ...offer, howTo: "Tell the user once, in your own words: free boards vs Feed for their search, 2-3 of the examples (company names come with the Feed), and that it's a paid, optional pack. Then do feedOffer {\"answer\":\"told\"}. If they say no: {\"answer\":\"no\"} and drop it." } } : {}),
     setup: { profile: !!(profile.firstName && profile.email), searches: searches.length, activeSearches: searches.filter((x) => x.active).length },
     ...(aiEnabled() ? { worker: heartbeat[0]?.value ?? "never ran" } : { startHere: "Run do tick {} first in every session: it reads the company boards that are due, runs due searches (and the Feed) and matches new jobs. Nothing runs between your sessions." }),
     autoApply: settings[0]?.autoApply ?? false, reviewCompanies: settings[0]?.reviewCompanies ?? [],

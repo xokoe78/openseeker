@@ -61,7 +61,7 @@ What you need:
 6. **Autonomy.** Ask: *"Do you want to review each application before I send it, or can I send good fits on my own?"* Only the user can switch on sending without review (Settings, "Send applications without asking me"). Ask which companies should always be reviewed first (dream companies): `do updateSettings {"reviewCompanies":[…]}`.
 7. **Daily limit.** Suggest 10 a day to start: `do updateSettings {"dailyCap":10}`. You can lower it later, never raise it.
 8. **Email.** Ask which mailbox they apply with and whether you may read job-related mail there. If yes, use your own email tool. If no, skip it.
-9. **Feed.** Say it once, plainly: *"Free covers companies that post on their own job boards. The Feed adds LinkedIn, Indeed and recruiters, refreshed every few hours: one payment, no subscription, at openseeker.app/feed."* If they buy a pack: `do setFeedKey {"key"}`. Never print the key back.
+9. **Feed.** Say it once, plainly: *"Free covers companies that post on their own job boards. The Feed adds LinkedIn, Indeed and recruiters, refreshed every few hours: one payment, no subscription, at openseeker.app/feed."* If they buy a pack: `do setFeedKey {"key"}`. Never print the key back. Without a key, the app sends their search filters (no name, no ID) to openseeker.app once a week to show how many jobs the Feed has: tell them, and if they'd rather not, `do feedOffer {"answer":"no"}`.
 
 Then run the first search (`do runSearch {"id"}`, about 30 seconds), check the best matches (section 4) and show the top 5 with one line each on why. Prepare one application and, if they want, send it while they watch.
 
@@ -88,7 +88,8 @@ Work through the brief in this order:
    - CAPTCHAs: stop and hand that one to the user.
 6. **`unansweredQuestions`**: never answer for the user. Ask them, then `do answerQuestion {"id","answer"}`.
 7. **`interviews`**: for each upcoming one, write a prep note (company, role, what they asked for, the CV sent, questions to ask): `do saveInterview {"id","prep"}`.
-8. **Close the loop.** When something is done, set the application status and complete every related task. End with `seeker brief`: nothing finished may still show as open.
+8. **`feedOffer`** (only there when the user has no Feed and it has more jobs for their search): tell them in two or three lines, e.g. *"The free boards have 12 jobs for this search. The Feed has 334 from the last 30 days, such as … It's a paid pack from $39, optional: openseeker.app/feed?ref=app-offer"*. Use the real numbers and examples given. Then `do feedOffer {"answer":"told"}`. If they're not interested, `do feedOffer {"answer":"no"}` and don't raise it again. Never buy for them.
+9. **Close the loop.** When something is done, set the application status and complete every related task. End with `seeker brief`: nothing finished may still show as open.
 
 Tell the user what happened in a few lines: applied N, new interviews, questions waiting for them, the "Apply yourself" count.
 
@@ -103,7 +104,17 @@ Tell the user what happened in a few lines: applied N, new interviews, questions
 
 ## 6. The OpenSeeker Feed (optional)
 
-Free covers companies that post on their own public job boards. The Feed adds every job from LinkedIn, Indeed, recruiters and company career sites, de-duplicated and refreshed every few hours: millions of live jobs, ready to use. One payment, no subscription: **$39 for 2,500 new jobs, $59 for 5,000, $79 for 10,000**, valid 12 months. Only new jobs that match the user's searches count. Buy at https://openseeker.app/feed. The user pastes the key in Settings, or you save it with `do setFeedKey`. Searches then use it automatically.
+Free covers companies that post on their own public job boards. The Feed adds every job from LinkedIn, Indeed, recruiters and company career sites, de-duplicated and refreshed every few hours: millions of live jobs, ready to use. One payment, no subscription: **$39 for 2,500 new jobs, $59 for 5,000, $79 for 10,000**, valid 12 months. Only new jobs that match the user's searches count. Buy at https://openseeker.app/feed.
+
+**When the user just bought a pack:**
+
+1. **Find the key.** It starts with `osf_`. It's emailed right after payment to the address they used at checkout: subject "Your OpenSeeker Feed key", from support@openseeker.app. It also shows on the page that opens after paying. No email after a few minutes: check the spam folder, then the link at the bottom of the invoice. If they allow you to read their mail, look for it yourself; otherwise ask them to paste it in the chat.
+2. **Connect it:** `do setFeedKey {"key":"osf_…"}`. Never print the key back. They can also paste it in Settings → Job sources.
+3. **Check:** `do feedStatus {}` gives the jobs left. Tell the user the number, and that their dashboard's left sidebar always shows it. Then `do runSearch {"id"}` for each active search.
+
+**Several packs:** add each key the same way. They add up, and the same job is never counted twice.
+
+**Problems** (no key, key refused, wrong count, refund): the user writes to **support@openseeker.app** from the email address they paid with. Offer to draft it. Never include the key, their CV or their applications.
 
 ## 7. Troubleshooting
 

@@ -43,7 +43,7 @@ You stay in control: a blocklist the agent can't override, an optional daily lim
 ## Where the jobs come from
 
 - **Free:** public job boards of about 260 companies on Greenhouse, Lever, Ashby, Workable and SmartRecruiters. Add any company in Settings, and the list grows as you go.
-- **OpenSeeker Feed (optional, paid):** every job from LinkedIn, Indeed, recruiters and company career sites, de-duplicated and refreshed every few hours. Millions of live jobs, ready to use. One payment, no subscription: $39 for 2,500 new jobs, $59 for 5,000 or $79 for 10,000, valid 12 months, at [openseeker.app/feed](https://openseeker.app/feed). Paste the key in Settings.
+- **OpenSeeker Feed (optional, paid):** every job from LinkedIn, Indeed, recruiters and company career sites, de-duplicated and refreshed every few hours. Millions of live jobs, ready to use. One payment, no subscription: $39 for 2,500 new jobs, $59 for 5,000 or $79 for 10,000, valid 12 months, at [openseeker.app/feed](https://openseeker.app/feed). Your key is emailed to you after payment: give it to your agent or paste it in Settings. The sidebar shows how many jobs are left, and several packs add up. Help: support@openseeker.app.
 
 ## Commands
 
@@ -61,6 +61,7 @@ Your data lives in `data/db` on your computer. OpenSeeker only sends:
 - your application to the employer's own form;
 - what your agent reads to do its work;
 - your search filters (never your CV) to the Feed, if you use it;
+- without the Feed: the same filters, once a week per search and with no name or ID, to show you how many jobs the Feed has. Say no once and it stops, or set `OPENSEEKER_NO_FEED_PREVIEW=1` in `.env`;
 - one anonymous "installed" message after the first setup: the version, your system (Windows, macOS or Linux) and the link you came from. Nothing about you. `OPENSEEKER_NO_COUNT=1 npm run setup` skips it.
 
 Delete the `data` folder to erase everything. More detail: [Your data](src/app/privacy/page.tsx) (in the dashboard, under "Your data").

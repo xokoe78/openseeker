@@ -33,7 +33,7 @@ function subscribeTheme(cb: () => void) {
   return () => o.disconnect();
 }
 
-export function Sidebar({ badges, user, mode }: { badges: NavBadges; user: { name: string; email: string }; mode: string }) {
+export function Sidebar({ badges, feed, user, mode }: { badges: NavBadges; feed: { left: number; limit: number } | null; user: { name: string; email: string }; mode: string }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   // Close the mobile menu on navigation (state adjusted during render, no effect needed).
@@ -79,6 +79,12 @@ export function Sidebar({ badges, user, mode }: { badges: NavBadges; user: { nam
             </div>
           ))}
         </nav>
+        {feed && (
+          <Link href="/settings#feed" className="block border-t border-line px-4 py-3 text-xs transition hover:bg-surface-2">
+            <span className="flex items-baseline justify-between gap-2"><span className="text-muted">Feed jobs left</span><span className={cn("num font-semibold", !feed.left && "text-red-600")}>{feed.left.toLocaleString("en-US")}</span></span>
+            <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-surface-2"><span className="block h-full rounded-full bg-accent" style={{ width: `${Math.min(100, (100 * feed.left) / Math.max(1, feed.limit))}%` }} /></span>
+          </Link>
+        )}
         <div className="flex items-center gap-2 border-t border-line px-3 py-2.5">
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent">{user.name[0]?.toUpperCase()}</span>
           <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-xs">{user.name}</span><span className="block truncate text-[10px] text-faint">{user.email}</span></span>

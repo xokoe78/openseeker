@@ -20,7 +20,8 @@ import { localNow } from "@/lib/time";
 import { fetchFeed, feedKey } from "@/lib/sources/feed";
 import { refreshBoards } from "@/lib/sources/boards";
 import { isPostingOpen } from "@/lib/sources/platform";
-import { closeStale, matchJobs, matchesSearch, normCompany } from "./matching";
+import { closeStale, matchJobs, normCompany } from "./matching";
+import { checkOffer, heldJobs } from "./offer";
 import { scoreApplication } from "./fit";
 import { prepareApplication, type Tailoring } from "./tailor";
 import { baseResume, getSettings, userTz } from "./profile";
@@ -57,6 +58,7 @@ export async function runSearchNow(actor: Actor, userId: string, searchId: strin
   if (await feedKey()) feed = await fetchFeed(s).catch((e) => ({ error: (e as Error).message }));
   await db.update(schema.searches).set({ lastRunAt: new Date() }).where(eq(schema.searches.id, s.id));
   const m = await matchJobs(userId);
+  await checkOffer([s]);
   const feedText = !feed ? "no Feed key" : "error" in feed ? `Feed: ${feed.error}` : `Feed: ${feed.fetched} jobs (${feed.newJobs} new)`;
   await log(userId, actor, "search.ran", `${s.name}: company boards ${boards.boards} read (${boards.newJobs} new jobs), ${feedText}; ${m.matched} to check, ${m.skipped} skipped by rules`, { entityType: "search", entityId: s.id, data: { boards, feed } });
   return { boards, feed, matched: m.matched, skipped: m.skipped };
@@ -66,9 +68,7 @@ export async function runSearchNow(actor: Actor, userId: string, searchId: strin
 export async function previewSearch(userId: string, searchId: string) {
   const s = await ownSearch(userId, searchId);
   if (await feedKey()) { const r = await fetchFeed(s, { limit: 10, preview: true }); return { source: "the Feed", available: r.available, sample: r.sample }; }
-  const since = new Date(Date.now() - s.maxAgeDays * 864e5);
-  const recent = await db.select().from(schema.jobs).where(and(gte(schema.jobs.firstSeenAt, since), isNull(schema.jobs.closedAt))).orderBy(desc(schema.jobs.postedAt)).limit(5000);
-  const hits = recent.filter((j) => matchesSearch(j, s));
+  const hits = await heldJobs(s);
   return { source: "free company boards read so far", available: hits.length, sample: hits.slice(0, 15).map((j) => `${j.title} · ${j.companyName} · ${j.location ?? ""}`) };
 }
 
@@ -125,6 +125,7 @@ export async function tickUser(u: User, opts: { applyEnabled?: boolean } = {}) {
   const m = await matchJobs(u.id);
   if (m.matched || m.skipped) out.matched = m;
   out.closed = await closeStale(u.id);
+  await checkOffer(active);
 
   // No base CV yet: nothing to judge fit against or send. Keep collecting jobs, ask once.
   if (!(await baseResume(u.id))) {

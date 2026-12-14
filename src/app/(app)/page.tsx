@@ -8,6 +8,8 @@ import { getProfile, getSettings, userTz } from "@/lib/services/profile";
 import { dailyStats } from "@/lib/services/pipeline";
 import { feedKey } from "@/lib/sources/feed";
 import { daysAgo, localNow } from "@/lib/time";
+import { feedOffer } from "@/lib/services/offer";
+import { FeedOffer } from "./feed-offer";
 import { me } from "./_lib";
 import { searchStats, sentSince, type SearchStats } from "@/lib/services/stats";
 
@@ -15,7 +17,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   const { u, uid } = await me();
   const sp = await searchParams;
   const weekAgo = daysAgo(7);
-  const [p, st, searches, cvs, feed, daily, counts, week, tasks, recent, allSearches, bySearch] = await Promise.all([
+  const [p, st, searches, cvs, feed, daily, counts, week, tasks, recent, allSearches, bySearch, offer] = await Promise.all([
     getProfile(uid), getSettings(uid),
     db.select({ n: sql<number>`count(*)::int` }).from(schema.searches).where(and(eq(schema.searches.userId, uid), eq(schema.searches.active, true))),
     db.select({ total: sql<number>`count(*)::int`, missing: sql<number>`count(*) filter (where ${schema.searches.resume} is null)::int` }).from(schema.searches).where(and(eq(schema.searches.userId, uid), eq(schema.searches.active, true))),
@@ -27,6 +29,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     db.select().from(schema.activities).where(eq(schema.activities.userId, uid)).orderBy(desc(schema.activities.createdAt)).limit(12),
     db.select({ id: schema.searches.id, name: schema.searches.name, priority: schema.searches.priority, active: schema.searches.active }).from(schema.searches).where(eq(schema.searches.userId, uid)).orderBy(schema.searches.priority),
     searchStats(uid),
+    feedOffer(uid),
   ]);
   // Search filter.
   const sel = allSearches.find((x) => x.id === sp.search) ?? null;
@@ -89,6 +92,8 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <Kpi icon="Users" label="Interviews" value={sel ? selStats?.interviews ?? 0 : sum(["interview", "offer", "hired"])} tone="emerald" href="/interviews" />
         <Kpi icon="ListTodo" label="To apply" value={sel ? selStats?.toApply ?? 0 : sum(["new", "queued", "ready", "applying", "manual", "needs_info", "failed"])} tone="amber" href={jobsHref("todo")} />
       </div>
+
+      {offer && <FeedOffer offer={offer} />}
 
       <BySearch searches={allSearches} stats={bySearch} selected={sel?.id ?? null} />
 

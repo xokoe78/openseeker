@@ -19,7 +19,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
     getSettings(uid), feedKey(),
     db.select({ n: sql<number>`count(*)::int`, live: sql<number>`count(*) filter (where ${schema.boards.lastFetchedAt} is not null)::int` }).from(schema.boards),
   ]);
-  const feed = key ? await feedStatus(key) : null;
+  const feed = key ? await feedStatus() : null;
   return (
     <>
       <PageHeader icon="Settings" title="Settings" />
@@ -66,12 +66,13 @@ export default async function Settings({ searchParams }: { searchParams: Promise
                 <span className="font-medium">OpenSeeker Feed</span>
                 {feed?.ok ? <Badge tone="green" icon="CircleCheck">Connected{feed.usage?.plan ? `: ${feed.usage.plan}` : ""}</Badge> : key ? <Badge tone="red" icon="TriangleAlert">{feed?.error ?? "Not reachable"}</Badge> : <Badge tone="slate" icon="CircleDashed">Not connected</Badge>}
                 {feed?.usage?.expiresAt && <span className="text-xs text-muted">until {day(feed.usage.expiresAt)}</span>}
-                {feed?.usage?.used != null && <span className="text-xs text-muted">{feed.usage.used}{feed.usage.limit ? ` / ${feed.usage.limit}` : ""} jobs</span>}
+                {feed?.usage?.used != null && <span className="text-xs text-muted">{feed.usage.used.toLocaleString("en-US")}{feed.usage.limit ? ` of ${feed.usage.limit.toLocaleString("en-US")}` : ""} jobs used</span>}
               </div>
-              <p className="mb-2 text-xs text-muted">Every new job from LinkedIn, Indeed, recruiters and company sites, refreshed every few hours. One payment, no subscription: <a className="underline" href="https://openseeker.app/feed" target="_blank" rel="noreferrer">openseeker.app/feed</a>.</p>
-              <ActionForm action={saveFeedKey} submitLabel={key ? "Replace key" : "Connect"} icon="KeyRound" buttonClass="btn btn-sm">
-                <input name="key" type="password" autoComplete="off" placeholder={key ? "•••••••• (saved on this computer)" : "Paste your Feed key"} className="input" aria-label="Feed key" />
+              <p className="mb-2 text-xs text-muted">Every new job from LinkedIn, Indeed, recruiters and company sites, refreshed every few hours. One payment, no subscription. Several packs add up: <a className="underline" href="https://openseeker.app/feed" target="_blank" rel="noreferrer">openseeker.app/feed</a>.</p>
+              <ActionForm action={saveFeedKey} submitLabel={key ? "Add key" : "Connect"} icon="KeyRound" buttonClass="btn btn-sm">
+                <input name="key" type="password" autoComplete="off" placeholder={key ? "Bought another pack? Paste its key" : "Paste your Feed key (it was emailed to you)"} className="input" aria-label="Feed key" />
               </ActionForm>
+              {key && <ActionForm action={saveFeedKey} submitLabel="Disconnect the Feed" icon="Unplug" buttonClass="btn btn-ghost btn-sm" className="mt-2"><input type="hidden" name="remove" value="1" /></ActionForm>}
             </div>
           </div>
         </Card>

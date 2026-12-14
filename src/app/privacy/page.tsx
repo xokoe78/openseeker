@@ -14,6 +14,7 @@ export default function Privacy() {
         <li><b>Applications you send</b>: your details and CV go to the employer&apos;s own application form, as when you apply yourself.</li>
         <li><b>Your AI agent</b> (Claude Code, Codex…) reads what it needs to do the work, under that tool&apos;s own privacy terms. With autopilot (<code>ANTHROPIC_API_KEY</code>), the app sends job descriptions and your CV to Anthropic&apos;s API for fit checks, tailoring and forms.</li>
         <li><b>Job searches</b>: free company boards (Greenhouse, Lever, Ashby, Workable, SmartRecruiters) are read publicly. With the OpenSeeker Feed, your search filters (titles, country, keywords) are sent to openseeker.app with your key, never your CV or profile.</li>
+        <li><b>Feed preview</b>: without a Feed key, the same filters are sent once a week per search, with no name or ID, to show how many jobs the Feed has for you. The answer is kept in memory for a day and the search isn&apos;t stored. Press “No thanks” on the Overview, or set <code>OPENSEEKER_NO_FEED_PREVIEW=1</code> in <code>.env</code>, to switch it off.</li>
         <li><b>Install count</b>: the first setup tells openseeker.app that one more install finished, with the OpenSeeker version, your system (Windows, macOS or Linux) and the link you came from. Nothing about you, and no ID. Set <code>OPENSEEKER_NO_COUNT=1</code> before setup to skip it.</li>
         <li><b>Commute checks</b>: your postcode or city and job locations are looked up on postcodes.io, OpenStreetMap and (UK) TfL.</li>
       </ul>
